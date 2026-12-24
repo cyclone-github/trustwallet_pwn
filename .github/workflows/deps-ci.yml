@@ -25,6 +25,35 @@ jobs:
     env:
       GOTOOLCHAIN: local
       CGO_ENABLED: '1'
+      CGO_LDFLAGS_ALLOW: '^-l:libOpenCL\.so\.1    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+          check-latest: true
+          cache-dependency-path: ${{ matrix.module }}/go.sum
+      - name: Install OpenCL loader
+        run: sudo apt-get update && sudo apt-get install -y ocl-icd-libopencl1
+      - name: Go version
+        run: go version
+      - name: Verify dependencies
+        run: |
+          go mod download
+          go mod verify
+          go mod tidy -diff
+      - name: Build
+        run: go build ./...
+      - name: CPU-only build
+        run: CGO_ENABLED=0 go build ./...
+      - name: Test
+        run: go test -race ./...
+      - name: Static analysis
+        run: go vet ./...
+      - name: Vulnerability check
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@latest
+          "$(go env GOPATH)/bin/govulncheck" ./...
+
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
