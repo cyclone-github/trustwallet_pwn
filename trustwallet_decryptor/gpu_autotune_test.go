@@ -185,7 +185,8 @@ func TestTuneCandidateRanges(t *testing.T) {
 }
 
 func TestTuneRevisionMatchesProgramVersion(t *testing.T) {
-	want := "tw-gpu-autotune-" + strings.TrimSuffix(version, "-dev")
+	release, _, _ := strings.Cut(version, ";")
+	want := "tw-gpu-autotune-" + strings.TrimSuffix(strings.TrimSpace(release), "-dev")
 	if autoTuneRevision != want {
 		t.Fatalf("tune cache revision %q must track version %q", autoTuneRevision, version)
 	}
